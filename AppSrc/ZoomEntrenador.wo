@@ -7,10 +7,13 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use centrenadorDataDictionary.dd
+Use cCodeMastDataDictionary.dd
 
 Object oZoomEntrenador is a cWebView
     Set piColumnCount to 12
@@ -31,6 +34,9 @@ Object oZoomEntrenador is a cWebView
     Object oentrenador_DD is a centrenadorDataDictionary
         Set DDO_Server To oequipo_DD
     End_Object 
+    
+    Object oCodeMast_DD is a cCodeMastDataDictionary
+    End_Object
 
     Set Main_DD To oentrenador_DD
     Set Server  To oentrenador_DD
@@ -42,7 +48,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorNombre is a cWebForm
             Entry_Item entrenador.Nombre
-            Set piColumnSpan to 10
+            Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
@@ -50,19 +56,59 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorApellido is a cWebForm
             Entry_Item entrenador.Apellido
-            Set piColumnSpan to 10
-            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnIndex to 5
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
         End_Object 
-
-        Object oentrenadorNacionalidad is a cWebForm
-            Entry_Item entrenador.Nacionalidad
-            Set piColumnSpan to 8
+        
+        Object oentrenadorNacionalidad is a cWebCombo
+            Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
-        End_Object 
+            
+            Procedure OnFill
+                Forward Send OnFill 
+                Clear CodeMast 
+                Move "NAC" to CodeMast.Type
+                Find GE CodeMast by Index.1
+                While (Found)
+                    If (CodeMast.Type = "NAC") Begin 
+                        Send AddComboItem CodeMast.Code CodeMast.Description 
+                    End
+                    Else Begin 
+                        Break 
+                    End
+                    
+                    Find GT CodeMast by Index.1
+                Loop
+            End_Procedure
+        End_Object
+        
+        Object oentrenadorEquipo is a cWebForm 
+            Entry_Item equipo.Nombre 
+            Set piColumnIndex to 5
+            Set peLabelPosition to lpTop
+            Set psLabel to "Equipo"
+            Set piColumnSpan to 6
+        End_Object
+
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 3
+            
+            Procedure OnClick
+                Integer iEquipo
+                Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+                If (iEquipo <> 0) Begin 
+                    Send Request_Assign of oentrenador_DD Field entrenador.EquipoID 0
+                    Send Request_Save of oentrenador_DD 
+                End
+            End_Procedure
+        End_Object
+        
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -72,6 +118,10 @@ Object oZoomEntrenador is a cWebView
             Set psCaption to "Save"
 
             Procedure OnClick
+                String sNacionalidad
+                WebGet psValue of oentrenadorNacionalidad to sNacionalidad 
+                Set Field_Changed_Value of oentrenador_DD ;
+                    Field entrenador.Nacionalidad to sNacionalidad 
                 Send Request_Save
             End_Procedure
 
