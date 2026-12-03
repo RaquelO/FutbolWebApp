@@ -18,6 +18,8 @@ Class cligaDataDictionary is a DataDictionary
 
         Set Key_Field_State Field liga.ID to True
 
+        Set Field_Option Field liga.Nombre DD_DISPLAYONLY to True
+
     End_Procedure
 
 End_Class
