@@ -7,6 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -42,7 +43,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorNombre is a cWebForm
             Entry_Item entrenador.Nombre
-            Set piColumnSpan to 10
+            Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
@@ -50,19 +51,43 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorApellido is a cWebForm
             Entry_Item entrenador.Apellido
-            Set piColumnSpan to 10
-            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnIndex to 5
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
         End_Object 
 
         Object oentrenadorNacionalidad is a cWebForm
             Entry_Item entrenador.Nacionalidad
-            Set piColumnSpan to 8
+            Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
-        End_Object 
+        End_Object
+        
+        Object oentrenadorEquipo is a cWebForm 
+            Entry_Item equipo.Nombre 
+            Set piColumnIndex to 5
+            Set peLabelPosition to lpTop
+            Set psLabel to "Equipo"
+            Set piColumnSpan to 6
+        End_Object
+
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 3
+            
+            Procedure OnClick
+                Integer iEquipo
+                Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+                If (iEquipo <> 0) Begin 
+                    Send Request_Assign of oentrenador_DD Field entrenador.EquipoID 0
+                    Send Request_Save of oentrenador_DD 
+                End
+            End_Procedure
+        End_Object
+        
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
