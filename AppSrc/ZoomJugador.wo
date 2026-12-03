@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -60,12 +61,33 @@ Object oZoomJugador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object ojugadorNacionalidad is a cWebForm
-            Entry_Item jugador.Nacionalidad
+        Object ojugadorNacionalidad is a cWebCombo
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
+            
+            Procedure OnFill
+                Forward Send OnFill 
+                Send AddComboItem "Belga" "Belga"
+                Send AddComboItem "Español" "Español"
+                Send AddComboItem "Alemán" "Alemán"
+                Send AddComboItem "Argentino" "Argentino"
+                Send AddComboItem "Neerlandés" "Neerlandés"
+                Send AddComboItem "Brasileño" "Brasileño"
+                Send AddComboItem "Francés" "Francés"
+                Send AddComboItem "Uruguayo" "Uruguayo"
+                Send AddComboItem "Inglés" "Inglés"
+                Send AddComboItem "Polaco" "Polaco"
+                Send AddComboItem "Esloveno" "Esloveno"
+                Send AddComboItem "Mozambiqueño" "Mozambiqueño"
+                Send AddComboItem "Portugués" "Portugués"
+                Send AddComboItem "Noruego" "Noruego"
+                Send AddComboItem "Escocés" "Escocés"
+                Send AddComboItem "Húngaro" "Húngaro"
+                Send AddComboItem "Colombiano" "Colombiano"
+                Send AddComboItem "Egipcio" "Egipcio"
+            End_Procedure
         End_Object 
         
         Object oequipoNombre is a cWebForm
@@ -106,6 +128,11 @@ Object oZoomJugador is a cWebView
             Set psCaption to "Save"
 
             Procedure OnClick
+                String sNacionalidad
+                WebGet psValue of ojugadorNacionalidad to sNacionalidad 
+                Set Field_Changed_Value of ojugador_DD ;
+                    Field jugador.Nacionalidad to sNacionalidad 
+                    
                 Send Request_Save
             End_Procedure
 

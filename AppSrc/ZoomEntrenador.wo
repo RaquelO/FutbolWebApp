@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -56,13 +57,21 @@ Object oZoomEntrenador is a cWebView
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
         End_Object 
-
-        Object oentrenadorNacionalidad is a cWebForm
-            Entry_Item entrenador.Nacionalidad
+        
+        Object oentrenadorNacionalidad is a cWebCombo
             Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
+            
+            Procedure OnFill
+                Forward Send OnFill 
+                Send AddComboItem "Italiano" "Italiano"
+                Send AddComboItem "Español" "Español"
+                Send AddComboItem "Alemán" "Alemán"
+                Send AddComboItem "Argentino" "Argentino"
+                Send AddComboItem "Neerlandés" "Neerlandés"
+            End_Procedure
         End_Object
         
         Object oentrenadorEquipo is a cWebForm 
@@ -97,6 +106,10 @@ Object oZoomEntrenador is a cWebView
             Set psCaption to "Save"
 
             Procedure OnClick
+                String sNacionalidad
+                WebGet psValue of oentrenadorNacionalidad to sNacionalidad 
+                Set Field_Changed_Value of oentrenador_DD ;
+                    Field entrenador.Nacionalidad to sNacionalidad 
                 Send Request_Save
             End_Procedure
 

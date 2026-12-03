@@ -24,8 +24,6 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
 
-        Set Field_Option Field entrenador.Nacionalidad DD_REQUIRED to True
-
     End_Procedure
 
 End_Class
