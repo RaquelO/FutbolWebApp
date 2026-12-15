@@ -63,27 +63,11 @@ Object oZoomEntrenador is a cWebView
         End_Object 
         
         Object oentrenadorNacionalidad is a cWebCombo
+            Entry_Item entrenador.Nacionalidad 
             Set piColumnSpan to 5
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
-            
-            Procedure OnFill
-                Forward Send OnFill 
-                Clear CodeMast 
-                Move "NAC" to CodeMast.Type
-                Find GE CodeMast by Index.1
-                While (Found)
-                    If (CodeMast.Type = "NAC") Begin 
-                        Send AddComboItem CodeMast.Code CodeMast.Description 
-                    End
-                    Else Begin 
-                        Break 
-                    End
-                    
-                    Find GT CodeMast by Index.1
-                Loop
-            End_Procedure
         End_Object
         
         Object oentrenadorEquipo is a cWebForm 
@@ -97,14 +81,22 @@ Object oZoomEntrenador is a cWebView
         Object oDespedirBtn is a cWebButton
             Set psCaption to "Despedir"
             Set piColumnSpan to 4
-            Set piColumnIndex to 3
+            Set piColumnIndex to 6
             
             Procedure OnClick
                 Integer iEquipo
+                
                 Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+                
                 If (iEquipo <> 0) Begin 
-                    Send Request_Assign of oentrenador_DD Field entrenador.EquipoID 0
-                    Send Request_Save of oentrenador_DD 
+                    Set pbQuitarEquipo of oentrenador_DD to True
+                    Set Field_Changed_Value of oentrenador_DD Field entrenador.EquipoID to 0
+                    
+                    Send Request_Save
+                    
+                End
+                Else Begin 
+                    Send ShowInfoBox "Este entrenador no tiene equipo."
                 End
             End_Procedure
         End_Object
@@ -186,7 +178,19 @@ Object oZoomEntrenador is a cWebView
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
         // Close after save
-        Send NavigateClose Self
+        Integer iEquipo
+
+    Get Field_Current_Value of oentrenador_DD Field entrenador.EquipoID to iEquipo
+        If (pbQuitarEquipo(oentrenador_DD)) Begin 
+            Set pbQuitarEquipo of oentrenador_DD to False
+            Send Clear of oequipo_DD 
+            Send RefreshRecord 
+            WebSet psValue of oentrenadorEquipo to "" 
+            Send ShowInfoBox "Entrenador guardado sin equipo." 
+        End
+        Else Begin 
+            Send NavigateClose Self
+        End
     End_Procedure
 
     // this will close the view after a delete

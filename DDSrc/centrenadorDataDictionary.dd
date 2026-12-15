@@ -3,15 +3,21 @@
 Open entrenador
 Open equipo
 
+Object oNacionalidad_Val is a CodeValidationTable
+    Set Type_Value to "NAC"
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
     
     Procedure Construct_Object
         Forward Send Construct_Object
-        Set Main_File to entrenador.File_Number
+        Set Main_File to entrenador.File_Number 
+        Property Boolean pbQuitarEquipo False 
 
         Set Add_Server_File to equipo.File_Number
+        Set ParentNullAllowed equipo.File_Number to True
 
-        Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
+        Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True 
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
@@ -23,7 +29,18 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+        
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidad_Val 
 
     End_Procedure
-
+    
+    
+    Procedure Update
+        Forward Send Update 
+        If (pbQuitarEquipo(Self)) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
+        
+    End_Procedure
+  
 End_Class
