@@ -4,6 +4,10 @@ Open jugador
 Open jugadorposicion
 Open equipo
 
+Object oNacionalidad_Val is a CodeValidationTable
+    Set Type_Value to "NAC"
+End_Object
+
 Class cjugadorDataDictionary is a DataDictionary
     
     Procedure Construct_Object
