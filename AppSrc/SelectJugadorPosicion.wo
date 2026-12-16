@@ -5,6 +5,9 @@
 Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebList.pkg
+Use cWebButton.pkg
+Use cWebGroup.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -18,6 +21,8 @@ Object oSelectJugadorPosicion is a cWebView
     Set piWidth to 700
     
     Property Integer piJugadorID 0
+    Property Integer piPosicionSeleccionada 0
+    Property String psRowIDSeleccionado ""
 
     Object oliga_DD is a cligaDataDictionary
     End_Object 
@@ -53,12 +58,13 @@ Object oSelectJugadorPosicion is a cWebView
             Set piColumnIndex to 0
             Set pbShowHeader to True 
             Set pbFillHeight to True 
-            
+            Set pbServerOnRowClick to True
+             
             Object oNombrePosicion is a cWebColumn 
                 Entry_Item posicion.Nombre 
                 Set psCaption to "Todas las posiciones"
                 Set piWidth to 300
-            End_Object
+            End_Object   
         End_Object
         
         Object oBotones is a cWebGroup 
@@ -71,7 +77,41 @@ Object oSelectJugadorPosicion is a cWebView
                 Set piColumnIndex to 4
                 
                 Procedure OnClick
+                    Integer iPosicionID iJugadorID
+                    Boolean bFound
                     
+                    Get Field_Current_Value of oposicion_DD Field posicion.ID to iPosicionID
+                    Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
+                    
+                    If (iPosicionID = 0) Begin
+                        Send ShowInfoBox "Selecciona una posición de la lista."
+                        Procedure_Return
+                    End
+                    If (iJugadorID = 0) Begin
+                        Send ShowInfoBox "No hay jugador seleccionado."
+                        Procedure_Return
+                    End
+                    
+                    // Comprobar si ya existe
+                    Clear jugadorposicion
+                    Move iJugadorID to jugadorposicion.JugadorID
+                    Move iPosicionID to jugadorposicion.PosicionID
+                    Find eq jugadorposicion by Index.2
+                    If (Found) Begin
+                        Send ShowInfoBox "Ya tiene esta posición."
+                        Procedure_Return
+                    End
+                    // Alta directa
+                    Clear jugadorposicion
+                    Move iJugadorID to jugadorposicion.JugadorID
+                    Move iPosicionID to jugadorposicion.PosicionID
+                    Reread
+                    SaveRecord jugadorposicion
+                    Unlock
+                    
+                    // Refrescar la lista de posicion jugador
+                    Send Rebuild_Constraints of ojugadorposicion_DD 
+                    Send RefreshListFromDD of oListaPosicionesJugador
                 End_Procedure
             End_Object
             
@@ -81,7 +121,37 @@ Object oSelectJugadorPosicion is a cWebView
                 Set piColumnIndex to 4
                 
                 Procedure OnClick
-                    
+                    String sRowID
+                    RowID riJugadorPosicion
+                    Boolean bEncontrado
+            
+                    WebGet psCurrentRowId of oListaPosicionesJugador to sRowID
+            
+                    If (sRowID = "") Begin
+                        Send ShowInfoBox "Selecciona una posición para borrar."
+                        Procedure_Return
+                    End
+            
+                    Move (DeserializeRowID(sRowID)) to riJugadorPosicion
+            
+                    Move (FindByRowID(jugadorposicion.File_Number, riJugadorPosicion)) to bEncontrado
+            
+                    If (bEncontrado) Begin
+                        Send FindByRowID of ojugadorposicion_DD jugadorposicion.File_Number riJugadorPosicion
+            
+                        Send Request_Delete of ojugadorposicion_DD
+            
+                        If (not(Err)) Begin
+                            Send ShowInfoBox "Posición eliminada correctamente."
+                            Send RefreshListFromDD of oListaPosicionesJugador
+                        End
+                        Else Begin
+                            Send ShowInfoBox "No se ha podido eliminar la posición."
+                        End
+                    End
+                    Else Begin
+                        Send ShowInfoBox "No se encuentra el registro seleccionado."
+                    End
                 End_Procedure
             End_Object
         End_Object
@@ -104,12 +174,27 @@ Object oSelectJugadorPosicion is a cWebView
     
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
         Integer iJugador
+        Boolean bEncontrado
+        RowID riJugador
     
-        Get piJugadorID to iJugador
+        Move (DeserializeRowID(NavigateData.sRowID)) to riJugador
+    
+        Move (FindByRowID(jugador.File_Number, riJugador)) to bEncontrado
+    
+        If (bEncontrado) Begin
+            Move jugador.ID to iJugador
+            Set piJugadorID to iJugador
+            Send FindByRowId of ojugador_DD jugador.File_Number riJugador
+        End
+        Else Begin
+            Set piJugadorID to 0
+            Send ShowInfoBox "No se ha podido recuperar el jugador."
+        End
     
         Send Clear of ojugadorposicion_DD
-    
         Send Rebuild_Constraints of ojugadorposicion_DD
+    
+        Send RefreshListFromDD of oListaPosicionesJugador
     End_Procedure
 
 End_Object 
