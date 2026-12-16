@@ -27,5 +27,39 @@ Class cequipoDataDictionary is a DataDictionary
         Set Field_Option Field equipo.Nombre DD_REQUIRED to True
 
     End_Procedure
+    
+    Function Validate_Save Returns Integer
+        Integer iError
+    Integer iLigaID
+    Integer iEquipos
+    Integer iEquiposMax
+
+    Forward Get Validate_Save to iError
+
+    If (iError = 0) Begin
+
+        Get Field_Current_Value Field equipo.LigaID to iLigaID
+
+        If (iLigaID <> 0) Begin
+
+            Clear liga
+            Move iLigaID to liga.ID
+
+            Find eq liga by Index.1
+
+            If (Found) Begin
+
+                Move liga.Equipos to iEquipos
+                Move liga.EquiposMax to iEquiposMax
+
+                If (iEquipos >= iEquiposMax) Begin
+                    Error "La liga ha alcanzado el máximo de equipos permitido."
+                    Move 1 to iError
+                End
+            End
+        End
+    End
+        Function_Return iError 
+    End_Function
 
 End_Class

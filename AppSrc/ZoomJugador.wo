@@ -17,6 +17,7 @@ Use cCodeMastDataDictionary.dd
 
 Use SelectEquipo.wo
 Use SelectPosicion.wo
+Use SelectJugadorPosicion.wo
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
@@ -66,29 +67,11 @@ Object oZoomJugador is a cWebView
         End_Object 
 
         Object ojugadorNacionalidad is a cWebCombo
+            Entry_Item jugador.Nacionalidad 
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
-            
-            Procedure OnFill
-                Forward Send OnFill 
-                
-                Clear CodeMast 
-                Move "NAC" to CodeMast.Type
-                Find GE CodeMast by Index.1
-                While (Found)
-                    If (CodeMast.Type = "NAC") Begin 
-                        Send AddComboItem CodeMast.Code CodeMast.Description 
-                    End
-                    Else Begin 
-                        Break 
-                    End
-                    
-                    Find GT CodeMast by Index.1
-                Loop
-                
-            End_Procedure
         End_Object 
         
         Object oequipoNombre is a cWebForm
@@ -102,6 +85,7 @@ Object oZoomJugador is a cWebView
         Object oEquipoButton is a cWebButton
             Set psCaption to "Seleccionar Equipo"
             Set piColumnSpan to 10
+            Set piColumnIndex to 0
             
             WebRegisterPath ntNavigateForward oSelectEquipo
             
@@ -111,12 +95,17 @@ Object oZoomJugador is a cWebView
         End_Object
         
         Object oPosicionButton is a cWebButton
-            Set psCaption to "Seleccionar Posición"
+            Set psCaption to "Editar Posiciones"
             Set piColumnSpan to 10
             
-            WebRegisterPath ntNavigateForward oSelectPosicion
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
             
             Procedure OnClick
+                Integer iJugador
+                
+                Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugador
+                Set piJugadorID of oSelectJugadorPosicion to iJugador
+                
                 Send NavigatePath
             End_Procedure
         End_Object
